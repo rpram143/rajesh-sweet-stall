@@ -1,0 +1,53 @@
+-- Create databases
+CREATE DATABASE IF NOT EXISTS sweets_shop CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS auth_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- Auth DB
+USE auth_db;
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  phone VARCHAR(20),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Sweets DB
+USE sweets_shop;
+
+CREATE TABLE IF NOT EXISTS sweets (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  slug VARCHAR(140) NOT NULL UNIQUE,
+  category VARCHAR(50) NOT NULL, -- sweet | snack
+  description TEXT,
+  price DECIMAL(10,2) NOT NULL,
+  img_url VARCHAR(500),
+  is_available TINYINT(1) DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS orders (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  name VARCHAR(120) NOT NULL,
+  phone VARCHAR(20) NOT NULL,
+  address VARCHAR(255) NOT NULL,
+  city VARCHAR(100) NOT NULL,
+  pincode VARCHAR(10) NOT NULL,
+  total_amount DECIMAL(10,2) NOT NULL,
+  status ENUM('PLACED','CONFIRMED','PREPARING','OUT_FOR_DELIVERY','COMPLETED','CANCELLED') DEFAULT 'PLACED',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES auth_db.users(id)
+);
+
+CREATE TABLE IF NOT EXISTS order_items (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  order_id INT NOT NULL,
+  sweet_id INT NOT NULL,
+  qty INT NOT NULL,
+  unit_price DECIMAL(10,2) NOT NULL,
+  line_total DECIMAL(10,2) NOT NULL,
+  FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+  FOREIGN KEY (sweet_id) REFERENCES sweets(id)
+);
